@@ -85,7 +85,7 @@ input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--r
   </div>
   <p class="help">Ouvre un fournisseur et remplis pour chaque article les <b>palettes</b> et les <b>colis</b>. Laisse vide ce qui est à 0. Tout reste enregistré si tu fermes la page.</p>
   <div class="srch"><input id="q" type="search" placeholder="🔎 Chercher un article, une réf ou un fournisseur" autocomplete="off" aria-label="Chercher"></div>
-  <div class="ttl"><button class="sm" id="oa">Tout ouvrir</button><button class="sm" id="ca">Tout fermer</button></div>
+  <div class="ttl"><button class="sm" id="oa">Tout ouvrir</button><button class="sm" id="ca">Tout fermer</button><button class="sm" id="vd" style="border-color:var(--red);color:var(--red);margin-left:auto">🗑 Vider</button></div>
   <div id="list"></div>
   <div class="tools">
     <button class="sm" id="cl" style="border-color:var(--wa);color:var(--wad)">🔗 Copier le lien</button>
@@ -214,6 +214,7 @@ $('xl').addEventListener('click',async()=>{const b=$('xl'),lab='📊 Extraction 
     dlBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`inventaire_surgeles_${d.toISOString().slice(0,10)}.xlsx`);
     b.textContent='✔ Excel téléchargé'}catch(e){b.textContent='Impossible, réessaie'}
   setTimeout(()=>b.textContent=lab,2500)});
+$('vd').onclick=()=>{if(confirm('Vider tout l’inventaire (palettes, colis et note) ?')){st.v={};st.note='';$('note').value='';$('q').value='';$('recv').hidden=true;save();build();refresh();filt();history.replaceState(null,'',location.pathname)}};
 build();refresh();loadFromHash();window.addEventListener('hashchange',loadFromHash);
 </script>
 </body>
