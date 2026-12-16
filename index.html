@@ -38,7 +38,7 @@ details.cat[open] summary::after{content:"▴"}
 .cond{font-size:14px;color:var(--muted);padding:0 14px 10px}
 .it{border-top:1px solid var(--line);padding:12px 14px}
 .it.done{background:color-mix(in srgb,var(--wa) 8%,var(--card))}
-.it.recv{opacity:.55;background:#ECEAE6}.it.recv:focus-within{opacity:1}.by{display:block;color:#5B534C;font-size:13px;font-weight:800;margin-top:3px}
+.it.recv{background:#D9D6D1;color:#4A443E}.it.recv .hd b,.it.recv .tot{color:#4A443E}.it.recv .hd small,.it.recv .also{color:#6E655D!important}.it.recv .f input:disabled{opacity:1;background:#C9C5BF;border-color:#B8B3AC;color:#4A443E;-webkit-text-fill-color:#4A443E;cursor:not-allowed}.fix{font:700 13px Figtree,sans-serif;background:none;border:0;color:#4A443E;text-decoration:underline;padding:8px 0 0;cursor:pointer}.by{display:block;color:#5B534C;font-size:13px;font-weight:800;margin-top:3px}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 .hd b{font-size:19px}
 .hd small{color:var(--muted);font-size:13px}
@@ -84,7 +84,7 @@ input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--r
     <label>Ton prénom<input id="nom" autocomplete="name" placeholder="ex. Muammer"></label>
     <label>WhatsApp de Monir<input id="tel" inputmode="tel" autocomplete="off" placeholder="ex. 06 12 34 56 78"></label>
   </div>
-  <p class="help">Ouvre un fournisseur et remplis pour chaque article les <b>palettes</b> et les <b>colis</b>. Laisse vide ce qui est à 0. Tout reste enregistré si tu fermes la page.</p>
+  <p class="help">Ouvre un fournisseur et remplis pour chaque article les <b>palettes</b> et les <b>colis</b>. Mets <b>0</b> s'il n'y en a plus, ne laisse pas vide. Ce qui est <b>en gris est déjà compté et bloqué</b>. Tout reste enregistré si tu fermes la page.</p>
   <div class="srch"><input id="q" type="search" placeholder="🔎 Chercher un article, une réf ou un fournisseur" autocomplete="off" aria-label="Chercher"></div>
   <div class="ttl"><button class="sm" id="oa">Tout ouvrir</button><button class="sm" id="ca">Tout fermer</button><button class="sm" id="vd" style="border-color:var(--red);color:var(--red);margin-left:auto">🗑 Vider</button></div>
   <div id="list"></div>
@@ -136,7 +136,7 @@ function refresh(){
   SUP.forEach(f=>{const its=IT.filter(i=>i.f===f);const d=its.filter(i=>has(i.r)).length;done+=d;
     const pg=document.querySelector(`[data-p="${CSS.escape(f)}"]`);if(pg){pg.textContent=`${d} / ${its.length}`;pg.classList.toggle('full',d===its.length)}
     its.forEach(it=>{const el=document.querySelector(`[data-t="${CSS.escape(it.r)}"]`),row=document.querySelector(`[data-it="${CSS.escape(it.r)}"]`);
-      if(has(it.r)){el.textContent='= '+qty(it.r);el.classList.remove('z');row.classList.add('done')}else{el.textContent='pas compté';el.classList.add('z');row.classList.remove('done')}const rc=!!st.src[it.r]&&has(it.r);row.classList.toggle('recv',rc);let by=row.querySelector('.by');if(rc){if(!by){by=document.createElement('span');by.className='by';row.querySelector('.hd>div').appendChild(by)}by.textContent='✔ déjà compté par '+st.src[it.r]}else if(by)by.remove();})});
+      if(has(it.r)){el.textContent='= '+qty(it.r);el.classList.remove('z');row.classList.add('done')}else{el.textContent='pas compté';el.classList.add('z');row.classList.remove('done')}const rc=!!st.src[it.r]&&has(it.r);row.classList.toggle('recv',rc);row.querySelectorAll('.f input').forEach(n=>n.disabled=rc);let fx=row.querySelector('.fix');if(rc&&!fx){fx=document.createElement('button');fx.type='button';fx.className='fix';fx.textContent='🔒 Corriger';fx.onclick=()=>{if(confirm('Déjà compté. Corriger quand même '+it.n+' ?')){delete st.src[it.r];save();refresh();row.querySelector('.f input').focus()}};row.appendChild(fx)}else if(!rc&&fx)fx.remove();let by=row.querySelector('.by');if(rc){if(!by){by=document.createElement('span');by.className='by';row.querySelector('.hd>div').appendChild(by)}by.textContent='✔ déjà compté par '+st.src[it.r]}else if(by)by.remove();})});
   $('info').innerHTML=`<b>${done} / ${IT.length} articles comptés</b>${done<IT.length?'Les articles vides partent comme « pas compté ».':'Inventaire complet ✔'}`;
   const tel=String(st.tel||'').replace(/\D/g,'').replace(/^0(\d{9})$/,'33$1');
   $('wa').href=`https://wa.me/${tel}?text=${encodeURIComponent(linkMsg())}`;
@@ -197,18 +197,18 @@ function report(){
     IT.filter(i=>i.f===f).forEach(it=>{const ok=has(it.r);rows+=`<tr${ok?'':' class="m"'}><td>${esc(it.r)}</td><td>${esc(it.n)}</td><td class="n"><b>${ok?qty(it.r):'pas compté'}</b></td></tr>`})});
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventaire surgelés ${d.toLocaleDateString('fr-FR')}</title><style>body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:16px;color:#1F1A16;background:#fff}h1{font-size:24px;margin:0}p{color:#6E655D;margin:4px 0 12px}table{width:100%;border-collapse:collapse}td{padding:7px 8px;border-bottom:1px solid #E4DDD3;vertical-align:top}td.n{text-align:right;white-space:nowrap}tr.g td{background:#E8EEF8;font-weight:700;font-size:17px}tr.m td{color:#B0A69C}</style></head><body><h1>❄️ Inventaire surgelés</h1><p>${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${st.nom?' · par '+esc(st.nom):''}</p>${(st.note||'').trim()?`<p style="color:#1F1A16;background:#FFF7DA;padding:8px 10px;border-radius:8px">📝 <b>Note :</b> ${esc(st.note.trim())}</p>`:''}<table>${rows}</table></body></html>`;
 }
-function loadFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h.startsWith('sg1-'))return false;
+function loadFromHash(H){const h=H||decodeURIComponent(location.hash.slice(1));if(!h.startsWith('sg1-'))return false;
   let t=h.split('-');let NOTE='';const ni=t.indexOf('note');if(ni>3){try{NOTE=new TextDecoder().decode(new Uint8Array(((t[ni+1]||'').match(/../g)||[]).map(x=>parseInt(x,16))))}catch(_){}t=t.slice(0,ni)}
   const dt=t[1]||'',tm=t[2]||'',nom=t[3]||'x';const v={};
   for(let i=4;i+2<t.length;i+=3){const r=t[i].replace(/_/g,' ');if(!IT.some(x=>x.r===r))continue;const o={};const p=+t[i+1],c=+t[i+2];if(p)o.p=String(p);if(c||!p)o.c=String(c);v[r]=o}
   const by=nom!=='x'?nom:'le magasinier';const lab=by+' ('+tm.slice(0,2)+'h'+tm.slice(2)+')';
   let add=0,same=0;const conf=[];
   Object.keys(v).forEach(r=>{const o=v[r];if(!has(r)){st.v[r]=o;st.src[r]=lab;add++;return}
-    const x=st.v[r];if(num(x.p)===num(o.p)&&num(x.c)===num(o.c)){same++;if(st.src[r])st.src[r]=lab;return}
+    const x=st.v[r];if(num(x.p)===num(o.p)&&num(x.c)===num(o.c)){same++;st.src[r]=lab;return}
     conf.push(r)});
   window.__conf={v,lab,conf};
   save();build();refresh();filt();try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-  const b=$('recv');b.hidden=false;b.innerHTML=`<b style="font-size:19px">📲 Inventaire reçu de ${esc(by)}</b><br>Du ${dt.slice(6,8)}/${dt.slice(4,6)}/${dt.slice(0,4)} à ${tm.slice(0,2)}h${tm.slice(2)} · ${Object.keys(v).length} articles dans son comptage.<br>✅ <b>${add}</b> ajoutés à ton inventaire (en grisé = déjà comptés, pas besoin de recompter)${same?`<br>= ${same} identiques à tes chiffres`:''}${conf.length?`<div style="margin-top:8px;background:#FFF2CC;border-radius:10px;padding:8px 10px;color:#1F1A16">⚠️ <b>${conf.length} article(s) comptés des deux côtés avec des chiffres différents</b> — j'ai gardé les tiens :<br>${conf.map(r=>`• ${esc(r)} : toi ${esc(qty(r))} / lui ${num(v[r].p)?num(v[r].p)+' pal + ':''}${num(v[r].c)} colis`).join('<br>')}<br><button type="button" id="takeall" style="margin-top:6px;font:inherit;font-weight:700;padding:6px 12px;border-radius:10px;border:0;background:#1F1A16;color:#fff">Prendre ses chiffres pour ces articles</button></div>`:''}${NOTE?`<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;color:#1F1A16">📝 <b>Note :</b> ${esc(NOTE)}</div>`:''}`;
+  const b=$('recv');b.hidden=false;b.innerHTML=`<b style="font-size:19px">📲 Inventaire reçu de ${esc(by)}</b><br>Du ${dt.slice(6,8)}/${dt.slice(4,6)}/${dt.slice(0,4)} à ${tm.slice(0,2)}h${tm.slice(2)} · ${Object.keys(v).length} articles dans son comptage.<br>✅ <b>${add}</b> ajoutés à ton inventaire (en grisé = déjà comptés, bloqués, pas besoin de recompter)${same?`<br>= ${same} identiques à tes chiffres`:''}${conf.length?`<div style="margin-top:8px;background:#FFF2CC;border-radius:10px;padding:8px 10px;color:#1F1A16">⚠️ <b>${conf.length} article(s) comptés des deux côtés avec des chiffres différents</b> — j'ai gardé les tiens :<br>${conf.map(r=>`• ${esc(r)} : toi ${esc(qty(r))} / lui ${num(v[r].p)?num(v[r].p)+' pal + ':''}${num(v[r].c)} colis`).join('<br>')}<br><button type="button" id="takeall" style="margin-top:6px;font:inherit;font-weight:700;padding:6px 12px;border-radius:10px;border:0;background:#1F1A16;color:#fff">Prendre ses chiffres pour ces articles</button></div>`:''}${NOTE?`<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;color:#1F1A16">📝 <b>Note :</b> ${esc(NOTE)}</div>`:''}`;
   const tb=$('takeall');if(tb)tb.onclick=()=>{conf.forEach(r=>{st.v[r]=v[r];st.src[r]=lab});save();build();refresh();filt();tb.parentNode.innerHTML='✔ Ses chiffres ont été pris pour ces '+conf.length+' article(s).'};
   return true}
 $('xl').addEventListener('click',async()=>{const b=$('xl'),lab='📊 Extraction Excel';
@@ -222,7 +222,11 @@ $('xl').addEventListener('click',async()=>{const b=$('xl'),lab='📊 Extraction 
     b.textContent='✔ Excel téléchargé'}catch(e){b.textContent='Impossible, réessaie'}
   setTimeout(()=>b.textContent=lab,2500)});
 $('vd').onclick=()=>{if(confirm('Vider tout l’inventaire (palettes, colis et note) ?')){st.v={};st.src={};st.note='';$('note').value='';$('q').value='';$('recv').hidden=true;save();build();refresh();filt();history.replaceState(null,'',location.pathname)}};
-build();refresh();loadFromHash();window.addEventListener('hashchange',loadFromHash);
+// Comptage du 15/12/2026 deja fait : charge une seule fois par telephone, et plus du tout apres le 17/12
+const DEJA='sg1-20261215-1217-x-MERGAVS-0-14-LARAVS-0-43-MERGENTAVS-0-16-2386-3-22-GRLONG-1-40-VEG1-2-42-TENDHS-5-93-TEND-27-85-WINGN-3-32-WINGHS-7-70-2387-3-49-OTBUN-0-38-COLIN-0-40-LAMK800-8-66-9707-0-15-9708-0-34-PAN140-3-4-PANBL115-1-21-BEIG-0-27-CHUTES-0-34-CREV800-0-13-FRMER-0-17-ANASURG-0-35-BANPL-0-68-FRAISUR-0-18-FRAMSUR-0-11-GLCAFE-0-49-GLCHOCO-2-45-GLFRA5-0-100-GLPISTACHE-0-29-GLPRVAN-3-89-MANSURG-0-25-9436-0-1-SORBMAN-0-35-OIGEM-0-42-OIGROUG-0-40-PLAN-1-34-DES52-0-76-DES54-0-7-DES53-0-94-EGRN-9-8-BEACH80-2-23-CIABGOUDA-0-0-CIAB-4-9-DONDEC-0-0-DONCHOC-0-18-DES8-1-14-DES29-0-17-DES9-0-76-DES20-0-15-DES28-0-12-DES50-2-53-DES33-1-131-DES30-4-64-DES31-2-84-2418-11-0-2139-12-42-2381-4-55-2380-6-39-2141-18-44-BUN2138-2-52-2375-10-14-2373-3-8-2325-5-0-NAAN-0-80-9277-0-17-FARMCHILI-1-96-IRCA-0-62-IRJA-1-10-IRONION-1-14-CHUR-0-60-FR18-2-0-FR17-1-12-STAR6-29-24-STAR9-24-9-IRPATATE2-2-45-FR39-2-29-FR35-1-50-COBS-6-18-POI1-0-14-POI2-0-9-POI4-0-2-VEG2-0-13-2612-0-6-1390-0-0-2320-0-19-2392-0-23-2319-0-22-2389-0-43-2721-0-12-STKI45-0-4-VO8-0-13-VO9-0-34-VO10-0-36-TASTYRICE-0-86-PINSA-7-32-2388-3-28-STKES45-5-5-STKES90-2-36-POI3-0-26-DEMI-2-19-PANPR-3-12-HAMB-0-82-FRIC-1-65-CERV-0-28-MEXI-2-122-TEKN-1-46-TEKP-1-5-TEKCU-0-34';
+build();refresh();
+if(st.deja!==DEJA.slice(0,17)&&new Date()<new Date(2026,11,18)){st.deja=DEJA.slice(0,17);const hl=location.hash;loadFromHash(DEJA);if(hl)location.hash=hl;else save()}else loadFromHash();
+window.addEventListener('hashchange',()=>loadFromHash());
 </script>
 </body>
 </html>
